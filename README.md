@@ -16,6 +16,8 @@ The full experiment uses 608 walk-forward origins, a 1,460-day rolling training 
 | 5d | **0.19535** | 0.20253 | 0.20955 | 0.23492 |
 | 10d | **0.18146** | 0.19940 | 0.20415 | 0.23188 |
 
+![QLIKE relative to HAR-RV by model and horizon](report/figures/qlike_vs_har.png)
+
 Realized-GARCH has the lowest **raw** QLIKE at all three horizons. The cleanest inferential result is HARQ versus HAR-RV:
 
 | Horizon | QLIKE improvement | DM p-value | Block-bootstrap p-value |
@@ -84,3 +86,6 @@ Better forecasting does not imply trading alpha.
 ```
 
 This repository is for research and education. Backtests do not imply future profitability.
+## Licence and data
+
+Code is released under the [MIT licence](LICENSE). Market data come from Binance and are not redistributed here. Only derived result tables are committed. `report/make_readme_figure.R` redraws the chart above from `results/horse_race/metrics.csv`.
