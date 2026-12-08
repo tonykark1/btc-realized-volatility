@@ -77,7 +77,7 @@ Scaling all strategies ex post to 20% annualized volatility leaves the broad ran
 | TREND_MODEL_VOL | 2.222 | 12.50% | 20.0% | 0.688 | -17.49% |
 | EWMA_VOL_TARGET | 0.991 | -2.70% | 20.0% | -0.037 | -31.38% |
 
-The ex-post scaling is a comparison device only; it is not a live strategy.
+The ex-post scaling is a comparison device only. It is not a live strategy.
 
 ## Decision
 
