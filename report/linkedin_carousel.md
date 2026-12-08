@@ -1,13 +1,13 @@
-# LinkedIn carousel — 8 slides
+# LinkedIn carousel - 8 slides
 
-## Slide 1 — Better forecasts. No convincing trading edge.
+## Slide 1 - Better forecasts. No convincing trading edge.
 
 Forecasting Bitcoin realized volatility:
 what held up in a walk-forward test?
 
-A research result worth sharing — including what failed.
+A research result worth sharing - including what failed.
 
-## Slide 2 — Two questions, two tests
+## Slide 2 - Two questions, two tests
 
 Can five-minute data improve Bitcoin risk forecasts?
 
@@ -15,7 +15,7 @@ Does that improvement help a spot-BTC strategy after costs?
 
 Predicting volatility is not predicting direction.
 
-## Slide 3 — Keep the future out of training
+## Slide 3 - Keep the future out of training
 
 Binance Spot BTCUSDT · five-minute data
 1,460-day rolling training window
@@ -24,7 +24,7 @@ Purged targets · DM tests · 2,000 block-bootstrap replications
 
 Primary loss: QLIKE. Lower is better.
 
-## Slide 4 — The forecasting horse race
+## Slide 4 - The forecasting horse race
 
 GARCH(1,1) · HAR-RV · HAR-J · HARQ · HARQ-F · Realized-GARCH · HEAVY-RM
 
@@ -33,7 +33,7 @@ HARQ: second at all three horizons.
 
 Raw ranking does not establish statistical dominance.
 
-## Slide 5 — HARQ earns its place
+## Slide 5 - HARQ earns its place
 
 QLIKE improvement versus HAR-RV:
 
@@ -44,7 +44,7 @@ QLIKE improvement versus HAR-RV:
 Nominal pairwise DM and bootstrap tests support the QLIKE gains.
 Quarticity helps account for noise in realized variance.
 
-## Slide 6 — Now test the trading case
+## Slide 6 - Now test the trading case
 
 562 daily returns · same research episode
 10 bp per unit turnover · not an independent holdout
@@ -56,7 +56,7 @@ Model −0.156 | corrected EWMA −0.037
 Trend sizing Sharpe:
 Model 0.688 | corrected EWMA 0.749
 
-## Slide 7 — A tiny gain with much more trading
+## Slide 7 - A tiny gain with much more trading
 
 Trend → trend × model-volatility z-score
 
@@ -66,7 +66,7 @@ Annual turnover: 21.43x → 35.65x
 No convincing incremental alpha on this short sample. At 25 bp costs, plain trend ranks higher.
 CEEMDAN also failed to establish robust incremental forecasting value.
 
-## Slide 8 — Keep both findings
+## Slide 8 - Keep both findings
 
 HARQ and Realized-GARCH forecast risk well in this experiment.
 Simple trading benchmarks remained hard to beat.
