@@ -43,7 +43,7 @@ Lower QLIKE is better.
 
 HARQ is the strongest clean nested result in the project. Realized quarticity helps account for changing measurement error in realized variance, and the resulting specification improves QLIKE relative to standard HAR-RV at all three horizons in the saved pairwise tests.
 
-These p-values are nominal, pairwise and loss-specific; they are not a global multiple-testing-adjusted model-selection procedure.
+These p-values are nominal, pairwise and loss-specific. They are not a global multiple-testing-adjusted model-selection procedure.
 
 ## What did not add much
 

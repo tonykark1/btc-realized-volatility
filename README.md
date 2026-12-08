@@ -30,7 +30,7 @@ These are pairwise, loss-specific tests, not a global multiple-testing-adjusted 
 
 ## Economic-value test
 
-The strategy lab uses 562 daily returns and 10 bp per unit turnover. The corrected EWMA benchmark incorporates observed `RV_t` when forming the `t+1` forecast; no strategy parameters were retuned afterward.
+The strategy lab uses 562 daily returns and 10 bp per unit turnover. The corrected EWMA benchmark incorporates observed `RV_t` when forming the `t+1` forecast. No strategy parameters were retuned afterward.
 
 | Strategy | Sharpe | Annual turnover |
 |---|---:|---:|

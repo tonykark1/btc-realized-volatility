@@ -12,7 +12,7 @@ The first implementation used:
 - long-only exposure;
 - 1.5x maximum weight;
 - daily rebalancing;
-- 10 bp one-way transaction cost per unit change in BTC weight; and
+- 10 bp one-way transaction cost per unit change in BTC weight. And
 - zero cash return for simplicity.
 
 ## First full result
