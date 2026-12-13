@@ -28,7 +28,7 @@ Realized-GARCH has the lowest **raw** QLIKE at each horizon. This is a ranking s
 
 These are pairwise, loss-specific tests. The walk-forward study is not an untouched preregistered holdout after the complete research process, and no global multiple-testing-adjusted winner is claimed.
 
-The HARQ direction also survives a post-hoc Bitcoin-calendar sensitivity using 7-/30-day HAR components instead of 5-/22-day components: the QLIKE improvement remains about 5.1%, 3.4% and 2.4% at 1, 5 and 10 days respectively. The output tables for this sensitivity are not committed in this repository.
+A post-hoc Bitcoin-calendar sensitivity (7-/30-day HAR components) was run during development, but its outputs are not in this repository, so it is not reported here.
 
 ## 4. Other model findings
 
