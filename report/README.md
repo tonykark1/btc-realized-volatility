@@ -5,8 +5,6 @@ This folder contains the public note and the compact evidence needed to audit it
 ## Read or share
 
 - [Research note](research_note.md)
-- [LinkedIn post](linkedin_post.md)
-- [Eight-slide carousel text](linkedin_carousel.md)
 - [Methodological references](references.md)
 
 ## Audit trail
