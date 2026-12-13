@@ -28,14 +28,14 @@ Realized-GARCH has the lowest **raw** QLIKE at each horizon. This is a ranking s
 
 These are pairwise, loss-specific tests. The walk-forward study is not an untouched preregistered holdout after the complete research process, and no global multiple-testing-adjusted winner is claimed.
 
-The HARQ direction also survives a post-hoc Bitcoin-calendar sensitivity using 7-/30-day HAR components instead of 5-/22-day components: the QLIKE improvement remains about 5.1%, 3.4% and 2.4% at 1, 5 and 10 days respectively.
+The HARQ direction also survives a post-hoc Bitcoin-calendar sensitivity using 7-/30-day HAR components instead of 5-/22-day components: the QLIKE improvement remains about 5.1%, 3.4% and 2.4% at 1, 5 and 10 days respectively. The output tables for this sensitivity are not committed in this repository.
 
 ## 4. Other model findings
 
 - HEAVY-RM is competitive at one day but weakens at longer horizons.
 - HAR-J is nearly indistinguishable from HAR-RV.
 - HARQ-F does not robustly improve on standard HARQ.
-- Simple last-RV and rolling-mean RV forecasts are materially weaker than the leading models in the saved sample.
+- Simple last-RV and rolling-mean RV forecasts are materially weaker than the leading models in the saved sample (these baselines are not in the committed metrics table).
 
 ## 5. Economic-value test
 

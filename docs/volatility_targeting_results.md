@@ -1,5 +1,7 @@
 # Volatility-targeting application
 
+This is an earlier, superseded run (617 observations, before the EWMA timing correction and the final strategy lab). Its numbers are not reproduced by the committed result tables. The final, corrected results are in [strategy_results.md](strategy_results.md).
+
 A standard next-day volatility-targeting rule was applied to the HARQ / Realized-GARCH forecast ensemble:
 
 ```text
@@ -12,7 +14,7 @@ The first implementation used:
 - long-only exposure;
 - 1.5x maximum weight;
 - daily rebalancing;
-- 10 bp one-way transaction cost per unit change in BTC weight. And
+- 10 bp one-way transaction cost per unit change in BTC weight; and
 - zero cash return for simplicity.
 
 ## First full result
