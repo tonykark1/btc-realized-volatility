@@ -11,7 +11,7 @@ This folder contains the public note and the compact evidence needed to audit it
 
 ## Audit trail
 
-`source_data/` contains the forecast metrics, pairwise DM/bootstrap output, corrected strategy metrics and transaction-cost sensitivity used by the note. The root `R/` directory contains a compact audit implementation: realized-measure construction, HAR/HARQ/HEAVY core logic, inference, the corrected strategy mechanics and a one-command result check. `tests/test_ewma_timing.R` guards the EWMA correction.
+`source_data/` contains the forecast metrics, pairwise DM/bootstrap output, corrected strategy metrics and transaction-cost sensitivity used by the note. The root `R/` directory contains a compact audit implementation: realized-measure construction, HAR/HARQ/HEAVY core logic, inference, the corrected strategy mechanics and a one-command result check. `tests/test_ewma_timing.R` guards the EWMA correction, and `tests/test_no_lookahead.R` runs the compact code on simulated data and checks that nothing after a forecast origin affects forecasts or portfolio weights.
 
 The full production implementation is preserved on the `research-archive-v1` branch. It includes the Binance downloader/cache plumbing, Realized-GARCH/GARCH package integration, exploratory models and the full visualization suite. Those are intentionally not duplicated on portfolio-facing `main`.
 
