@@ -1,7 +1,8 @@
 args <- commandArgs(trailingOnly = FALSE)
 self <- sub("^--file=", "", args[grepl("^--file=", args)][1])
 repo_root <- normalizePath(file.path(dirname(self), "..", ".."), mustWork = TRUE)
-source(file.path(repo_root, "R", "04_strategy_core.R"))
+# coverage.R loads instrumented copies of R/ and sets BTC_SKIP_SOURCE.
+if (!nzchar(Sys.getenv("BTC_SKIP_SOURCE"))) source(file.path(repo_root, "R", "04_strategy_core.R"))
 
 x <- c(rep(100, 60), 200, 100, 100, 100)
 y <- ewma_rv(x, lambda = .94)

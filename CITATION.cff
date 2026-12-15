@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Bitcoin realized volatility forecasting"
+type: software
+authors:
+  - family-names: Karkantzelis
+    given-names: Antonios
+version: 1.0.0
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/tonykark1/btc-realized-volatility"
+keywords: [realized volatility, HAR, HARQ, Realized-GARCH, HEAVY, Bitcoin]

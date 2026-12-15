@@ -1,10 +1,51 @@
 # Bitcoin Realized Volatility
 
+[![tests](https://github.com/tonykark1/btc-realized-volatility/actions/workflows/tests.yml/badge.svg)](https://github.com/tonykark1/btc-realized-volatility/actions/workflows/tests.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/btc-realized-volatility/badges/coverage.json)](https://github.com/tonykark1/btc-realized-volatility/actions/workflows/tests.yml)
+
 Bitcoin realized-volatility forecasting using Binance 5-minute data, HARQ, Realized-GARCH and HEAVY, with rolling walk-forward evaluation and an explicit economic-value test.
 
 The project is finished and frozen at v1.0.
 
 [Research note](report/research_note.md) · [Audit trail](report/README.md) · [Full production code](../../tree/research-archive-v1)
+
+## Quick start
+
+The forecasting core runs on simulated 5-minute bars with base R only, in a few seconds. From the repository root:
+
+```r
+for (f in list.files("R", pattern = "^0[1-3].*[.]R$", full.names = TRUE)) source(f)
+
+# 300 days of simulated 5-minute bars with persistent volatility (no market data needed)
+set.seed(1)
+day_vol <- exp(cumsum(rnorm(300, 0, 0.08)))
+r <- rnorm(300 * 288, 0, rep(day_vol, each = 288) / sqrt(288)) / 100
+bars <- data.frame(datetime = as.POSIXct("2020-01-01", tz = "UTC") + 300 * seq_along(r),
+                   close = 10000 * exp(cumsum(r)))
+
+m <- build_realized_measures(bars)                       # daily RV, RQ, bipower variation
+fc <- walk_forward_har(m, m$date[230], horizons = 1L, train_window = 200L)
+aggregate(cbind(QLIKE = qlike(actual_rv, forecast_rv)) ~ model, data = fc, FUN = mean)
+```
+
+```text
+   model      QLIKE
+1 HAR_RV 0.01550415
+2   HARQ 0.01600558
+```
+
+These are losses on simulated data, so they check the code path and not the Bitcoin results. The real-data results below come from the [research archive](../../tree/research-archive-v1) and are checked by `R/05_audit_results.R`.
+
+## Validation findings
+
+Scope: a research study of volatility forecasts and one economic-value test on a single asset and sample. It is not a trading recommendation.
+
+| ID | Area | Finding | Severity | Status | Evidence |
+|---|---|---|---|---|---|
+| F1 | Benchmark timing | An earlier EWMA benchmark used next-day RV when forming the day-ahead forecast. | High | Fixed. The corrected EWMA uses `RV_t` only, and the pre-fix run is marked superseded. | `report/tests/test_ewma_timing.R`, [docs/volatility_targeting_results.md](docs/volatility_targeting_results.md) |
+| F2 | Look-ahead | No check exercised the model code on `main` (`R/01-04`). The audit script only reads saved tables. | Medium | Fixed. A synthetic test confirms that forecasts and weights at origin t do not change when later data are altered. | `report/tests/test_no_lookahead.R` |
+| F3 | Reporting | The 7- and 30-day sensitivity numbers and a naive-baseline claim had no committed output. | Low | Fixed. Removed from `docs/findings.md`. | [docs/findings.md](docs/findings.md) |
+| F4 | Economic value | The model-vol overlay's edge does not survive costs. At 25 bp, plain trend has Sharpe 0.596 against 0.509, on a repeatedly examined sample. | Medium | Open, accepted. Reported as a negative result. | `results/strategy_lab/cost_sensitivity.csv` |
+| F5 | Reproducibility | Binance data are not redistributed, so `main` checks the committed tables and does not refit. The original run has no lockfile. | Medium | Open, accepted. | [report/environment.md](report/environment.md) |
 
 ## Main result
 
@@ -64,6 +105,7 @@ The compact code needs only base R and was checked with R 4.6.1. From the reposi
 Rscript R/05_audit_results.R                 # checks the README numbers against results/
 Rscript report/tests/test_ewma_timing.R      # EWMA benchmark uses RV_t, never RV_{t+1}
 Rscript report/tests/test_no_lookahead.R     # synthetic-data run of R/01-04 and a look-ahead check
+Rscript report/tests/coverage.R              # line coverage of R/01-04 by the two tests (needs covr)
 ```
 
 `05_audit_results.R` checks the committed result tables; it does not refit the models, because the Binance data are not redistributed. `test_no_lookahead.R` runs the realized-measure, HAR/HARQ walk-forward, inference and strategy code on simulated 5-minute bars and confirms that forecasts and portfolio weights formed at origin `t` do not change when any data after `t` are altered. `report/make_readme_figure.R` (needs `ggplot2`) redraws the figure. The full pre-refactor implementation, including Binance ingestion, Realized-GARCH/GARCH package plumbing, all exploratory models and the full visualization suite, is preserved on [`research-archive-v1`](../../tree/research-archive-v1).

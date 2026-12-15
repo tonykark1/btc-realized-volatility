@@ -5,7 +5,8 @@
 args <- commandArgs(trailingOnly = FALSE)
 self <- sub("^--file=", "", args[grepl("^--file=", args)][1])
 repo_root <- normalizePath(file.path(dirname(self), "..", ".."), mustWork = TRUE)
-for (f in list.files(file.path(repo_root, "R"), pattern = "^0[1-4].*\\.R$", full.names = TRUE)) source(f)
+# coverage.R loads instrumented copies of R/ and sets BTC_SKIP_SOURCE.
+if (!nzchar(Sys.getenv("BTC_SKIP_SOURCE"))) for (f in list.files(file.path(repo_root, "R"), pattern = "^0[1-4].*\\.R$", full.names = TRUE)) source(f)
 
 set.seed(1)
 n_days <- 330L

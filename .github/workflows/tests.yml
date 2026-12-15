@@ -1,0 +1,41 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Check published numbers against committed results
+        run: Rscript --vanilla R/05_audit_results.R
+      - name: Timing and look-ahead tests
+        run: |
+          Rscript --vanilla report/tests/test_ewma_timing.R
+          Rscript --vanilla report/tests/test_no_lookahead.R
+      - name: Test coverage
+        run: |
+          Rscript -e 'install.packages("covr")'
+          Rscript --vanilla report/tests/coverage.R
+      - name: Publish coverage badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          pct=$(cat coverage-pct.txt)
+          color=red; [ "$pct" -ge 50 ] && color=yellow; [ "$pct" -ge 70 ] && color=yellowgreen; [ "$pct" -ge 85 ] && color=brightgreen
+          echo "Test coverage: ${pct}%" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/badges" && cd "$RUNNER_TEMP/badges"
+          git init -q -b badges
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > coverage.json
+          git add coverage.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update coverage badge"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
