@@ -8,6 +8,19 @@ The project is finished and frozen at v1.0.
 
 [Research note](report/research_note.md) · [Audit trail](report/README.md) · [Full production code](../../tree/research-archive-v1)
 
+## Model card
+
+| | |
+|---|---|
+| Purpose | Compare day-, week- and two-week-ahead Bitcoin realized-volatility forecasts (HAR-RV, HARQ, HEAVY, Realized-GARCH, GARCH) and test whether better forecasts add economic value. |
+| Intended use | Research evidence and a reference implementation of HAR-family forecasting with walk-forward evaluation. |
+| Not for | Live trading, position sizing or risk limits. The economic-value test failed after costs. |
+| Data | Binance Spot BTCUSDT 5-minute bars, 2019-01-01 to 2026-09-10 (not redistributed; derived result tables are committed). |
+| Key assumptions | Realized variance from 5-minute returns is a usable proxy for daily variance; a 1,460-day rolling window; QLIKE as the loss. |
+| Known weaknesses | One asset and one sample, examined repeatedly; no lockfile for the original run; pairwise tests without a multiple-testing correction (findings F4, F5). |
+| Headline metrics | HARQ improves 1-day QLIKE on HAR-RV by 5.67% (DM p ~4e-7). Realized-GARCH has the lowest QLIKE at all horizons. At 25 bp costs the vol overlay loses to plain trend (Sharpe 0.509 against 0.596). See [Main result](#main-result). |
+| Cross-check | The HAR-RV forecasts match the `arch` package to 1e-14 on identical inputs. See [Independent cross-check](#independent-cross-check). |
+
 ## Quick start
 
 The forecasting core runs on simulated 5-minute bars with base R only, in a few seconds. From the repository root:
@@ -46,6 +59,7 @@ Scope: a research study of volatility forecasts and one economic-value test on a
 | F3 | Reporting | The 7- and 30-day sensitivity numbers and a naive-baseline claim had no committed output. | Low | Fixed. Removed from `docs/findings.md`. | [docs/findings.md](docs/findings.md) |
 | F4 | Economic value | The model-vol overlay's edge does not survive costs. At 25 bp, plain trend has Sharpe 0.596 against 0.509, on a repeatedly examined sample. | Medium | Open, accepted. Reported as a negative result. | `results/strategy_lab/cost_sensitivity.csv` |
 | F5 | Reproducibility | Binance data are not redistributed, so `main` checks the committed tables and does not refit. The original run has no lockfile. | Medium | Open, accepted. | [report/environment.md](report/environment.md) |
+| F6 | Implementation | The HAR-RV regression and forecast were reproduced independently with the `arch` package's `HARX` model on the quick-start data. | Info | Verified. 70 forecasts agree to 1.4e-14, and QLIKE is identical (0.015504). | `report/crosscheck/har_arch_result.csv` |
 
 ## Main result
 
@@ -70,6 +84,21 @@ Realized-GARCH has the lowest raw QLIKE at all three horizons. The cleanest infe
 | 10d | 2.33% | 0.0097 | 0.0075 |
 
 These are pairwise, loss-specific tests, not a global multiple-testing-adjusted model-selection procedure. The walk-forward sample is not an untouched preregistered holdout after the full research-development process.
+
+## Independent cross-check
+
+The repo's own HAR-RV code was refitted with a well-known external library on the same inputs. `report/crosscheck/export_sim.R` writes the quick-start realized measures and this repo's 70 rolling one-day HAR-RV forecasts (200-day window). `report/crosscheck/har_arch.py` refits each window with `arch.univariate.HARX(lags=[1, 5, 22])` and compares:
+
+```sh
+Rscript report/crosscheck/export_sim.R
+python report/crosscheck/har_arch.py      # needs pandas and arch
+```
+
+| Origins | QLIKE, this repo | QLIKE, `arch` | Largest forecast difference |
+|---:|---:|---:|---:|
+| 70 | 0.015504 | 0.015504 | 1.4e-14 (relative 4.7e-15) |
+
+The two agree to floating-point precision. The check covers the HAR-RV estimator and forecast only. The Bitcoin numbers above cannot be rerun from this repository, because the Binance bars are not redistributed, and HARQ has no `arch` equivalent.
 
 ## Economic-value test
 
