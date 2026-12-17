@@ -10,11 +10,11 @@ weight_t = target_vol_annual / forecast_vol_annual
 
 The first implementation used:
 
-- 20% annualized volatility target;
-- long-only exposure;
-- 1.5x maximum weight;
-- daily rebalancing;
-- 10 bp one-way transaction cost per unit change in BTC weight; and
+- 20% annualized volatility target
+- long-only exposure
+- 1.5x maximum weight
+- daily rebalancing
+- 10 bp one-way transaction cost per unit change in BTC weight
 - zero cash return for simplicity.
 
 ## First full result

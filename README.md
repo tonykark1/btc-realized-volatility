@@ -15,9 +15,9 @@ The project is finished and frozen at v1.0.
 | Purpose | Compare day-, week- and two-week-ahead Bitcoin realized-volatility forecasts (HAR-RV, HARQ, HEAVY, Realized-GARCH, GARCH) and test whether better forecasts add economic value. |
 | Intended use | Research evidence and a reference implementation of HAR-family forecasting with walk-forward evaluation. |
 | Not for | Live trading, position sizing or risk limits. The economic-value test failed after costs. |
-| Data | Binance Spot BTCUSDT 5-minute bars, 2019-01-01 to 2026-09-10 (not redistributed; derived result tables are committed). |
-| Key assumptions | Realized variance from 5-minute returns is a usable proxy for daily variance; a 1,460-day rolling window; QLIKE as the loss. |
-| Known weaknesses | One asset and one sample, examined repeatedly; no lockfile for the original run; pairwise tests without a multiple-testing correction (findings F4, F5). |
+| Data | Binance Spot BTCUSDT 5-minute bars, 2019-01-01 to 2026-09-10 (not redistributed, but derived result tables are committed). |
+| Key assumptions | Realized variance from 5-minute returns is a usable proxy for daily variance, with a 1,460-day rolling window and QLIKE as the loss. |
+| Known weaknesses | One asset and one sample, examined repeatedly. No lockfile for the original run. Pairwise tests without a multiple-testing correction (findings F4, F5). |
 | Headline metrics | HARQ improves 1-day QLIKE on HAR-RV by 5.67% (DM p ~4e-7). Realized-GARCH has the lowest QLIKE at all horizons. At 25 bp costs the vol overlay loses to plain trend (Sharpe 0.509 against 0.596). See [Main result](#main-result). |
 | Cross-check | The HAR-RV forecasts match the `arch` package to 1e-14 on identical inputs. See [Independent cross-check](#independent-cross-check). |
 
@@ -65,7 +65,7 @@ Scope: a research study of volatility forecasts and one economic-value test on a
 
 The full experiment uses 608 walk-forward origins, a 1,460-day rolling training window, 1-/5-/10-day horizons and 2,000 moving-block bootstrap replications.
 
-Mean out-of-sample QLIKE (lower is better; full table for all seven models in `results/horse_race/metrics.csv`):
+Mean out-of-sample QLIKE (lower is better, full table for all seven models in `results/horse_race/metrics.csv`):
 
 | Horizon | Realized-GARCH | HARQ | HAR-RV | GARCH(1,1) |
 |---:|---:|---:|---:|---:|
@@ -137,7 +137,7 @@ Rscript report/tests/test_no_lookahead.R     # synthetic-data run of R/01-04 and
 Rscript report/tests/coverage.R              # line coverage of R/01-04 by the two tests (needs covr)
 ```
 
-`05_audit_results.R` checks the committed result tables; it does not refit the models, because the Binance data are not redistributed. `test_no_lookahead.R` runs the realized-measure, HAR/HARQ walk-forward, inference and strategy code on simulated 5-minute bars and confirms that forecasts and portfolio weights formed at origin `t` do not change when any data after `t` are altered. `report/make_readme_figure.R` (needs `ggplot2`) redraws the figure. The full pre-refactor implementation, including Binance ingestion, Realized-GARCH/GARCH package plumbing, all exploratory models and the full visualization suite, is preserved on [`research-archive-v1`](../../tree/research-archive-v1).
+`05_audit_results.R` checks the committed result tables. It does not refit the models, because the Binance data are not redistributed. `test_no_lookahead.R` runs the realized-measure, HAR/HARQ walk-forward, inference and strategy code on simulated 5-minute bars and confirms that forecasts and portfolio weights formed at origin `t` do not change when any data after `t` are altered. `report/make_readme_figure.R` (needs `ggplot2`) redraws the figure. The full pre-refactor implementation, including Binance ingestion, Realized-GARCH/GARCH package plumbing, all exploratory models and the full visualization suite, is preserved on [`research-archive-v1`](../../tree/research-archive-v1).
 
 ## Repository structure
 
