@@ -4,11 +4,11 @@
 
 Bitcoin realized-volatility forecasting using Binance 5-minute data, HARQ, Realized-GARCH and HEAVY, with rolling walk-forward evaluation and an explicit economic-value test.
 
-The project is finished and frozen at v1.0.
+The spot study is frozen at v1.0. This repository also preserves the [earlier futures pilot](studies/har-rv/README.md). Prices, sampling intervals and evaluation windows differ, so the two studies are scored separately.
 
 [Research note](report/research_note.md) · [Audit trail](report/README.md) · [Full production code](../../tree/research-archive-v1)
 
-## Model card
+## Model card for the spot study
 
 | | |
 |---|---|
@@ -139,6 +139,21 @@ Rscript report/tests/coverage.R              # line coverage of R/01-04 by the t
 
 `05_audit_results.R` checks the committed result tables. It does not refit the models, because the Binance data are not redistributed. `test_no_lookahead.R` runs the realized-measure, HAR/HARQ walk-forward, inference and strategy code on simulated 5-minute bars and confirms that forecasts and portfolio weights formed at origin `t` do not change when any data after `t` are altered. `report/make_readme_figure.R` (needs `ggplot2`) redraws the figure. The full pre-refactor implementation, including Binance ingestion, Realized-GARCH/GARCH package plumbing, all exploratory models and the full visualization suite, is preserved on [`research-archive-v1`](../../tree/research-archive-v1).
 
+## Earlier futures pilot
+
+The [one-minute BTCUSDT perpetual futures pilot](studies/har-rv/README.md) evaluated 33 one-day forecasts. HAR-RV lowered mean QLIKE from 0.956 to 0.796 versus persistence. The paired test gave p = 0.49, so this short run offers weak evidence of a gain. The [shock sensitivity](studies/har-rv/results/forecast_results_ex_shock.csv) drops 10 and 11 October 2025 from scoring only.
+
+Run `Rscript --vanilla R/05_audit_results.R` from the repository root to verify both studies without raw market data. The pilot check scores the [saved forecasts](studies/har-rv/results/oos_forecasts.csv) and uses the original one-step t reference distribution. The spot study retains its own inference method.
+
+To refit the pilot, put the [one-minute returns](studies/har-rv/data/README.md) in `studies/har-rv/data/` in a disposable checkout. These commands use R with data.table and overwrite only the pilot's derived files.
+
+```sh
+cd studies/har-rv
+Rscript --vanilla R/har_rv_analysis.R
+```
+
+The [original pilot revision](https://github.com/tonykark1/har-rv/tree/115233b0d8efa2a6b35430a884424acc745aefcf) is a parent of the integration commit. Its complete tree is preserved in `studies/har-rv/`. In its instructions, the project root means that directory.
+
 ## Repository structure
 
 ```text
@@ -146,6 +161,7 @@ R/          compact audit implementation
 results/    saved result tables from the frozen full run
 report/     public research note, references and validation evidence
 docs/       supporting findings and strategy notes
+studies/har-rv/  frozen futures pilot and its original instructions
 ```
 
 Raw Binance caches and heavyweight per-origin panels are intentionally excluded from `main`.

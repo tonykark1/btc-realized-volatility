@@ -54,6 +54,49 @@ at25 <- costs[costs$cost_bps == 25 & costs$strategy %in% c("TREND", "TREND_X_VOL
 stopifnot(nrow(at25) == 2L)
 stopifnot(at25$Sharpe[at25$strategy == "TREND"] > at25$Sharpe[at25$strategy == "TREND_X_VOL_Z"])
 
+# The futures pilot uses the spot study's QLIKE formula on positive inputs,
+# but its one-step test uses a sample variance and a Student t reference.
+local({
+  source("R/03_inference.R", local = TRUE)
+  read_pilot <- function(name) read.csv(file.path("studies", "har-rv", "results", name))
+  f <- read_pilot("oos_forecasts.csv")
+  target <- as.Date(f$target_date)
+  stopifnot(length(target) == 33L, all(target == as.Date("2025-09-21") + 0:32),
+            all(as.Date(f$origin_date) + 1 == target),
+            all(is.finite(as.matrix(f[3:5]))), all(f[3:5] > 0),
+            all(f$Persistence[-1] == head(f$RV_actual, -1)))
+  losses <- function(pred) {
+    err <- f$RV_actual - pred
+    cbind(err^2, abs(err), qlike(f$RV_actual, pred, floor = 0))
+  }
+  benchmark <- losses(f$Persistence)
+  har <- losses(f$HAR_RV)
+  check <- function(actual, saved) {
+    stopifnot(isTRUE(all.equal(unname(actual), unname(as.matrix(saved)), tolerance = 1e-12)))
+  }
+  check_metrics <- function(file, keep) {
+    tab <- read_pilot(file)
+    stopifnot(identical(tab$Model, c("Persistence", "HAR-RV")))
+    metrics <- function(x) {
+      m <- colMeans(x[keep, ])
+      c(sqrt(m[1]), m[2:3])
+    }
+    check(rbind(metrics(benchmark), metrics(har)), tab[c("RMSE", "MAE", "QLIKE")])
+  }
+  check_metrics("forecast_results.csv", rep(TRUE, nrow(f)))
+  check_metrics("forecast_results_ex_shock.csv",
+                !target %in% as.Date(c("2025-10-10", "2025-10-11")))
+  r2 <- 1 - sum(har[, 1]) / sum(benchmark[, 1])
+  stopifnot(near(r2, read_pilot("forecast_results.csv")$OOS_R2_vs_Persistence[2], 1e-12))
+  delta <- benchmark - har
+  stat <- colMeans(delta) / (apply(delta, 2, sd) / sqrt(nrow(delta)))
+  saved <- read_pilot("dm_tests.csv")
+  stopifnot(identical(saved$Loss, c("Squared error", "Absolute error", "QLIKE")))
+  check(cbind(colMeans(delta), stat, 2 * pt(-abs(stat), df = nrow(delta) - 1)),
+        saved[c("mean_loss_diff", "DM_stat", "p_value")])
+})
+cat("Futures pilot matched all 33 forecast dates, scores, paired tests and shock sensitivity.\n")
+
 cat("PASS\n")
 cat("HARQ beats HAR-RV on QLIKE at 1/5/10 days in the saved walk-forward results.\n")
 cat("Realized-GARCH has the lowest raw QLIKE at all three horizons.\n")
